@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Clock } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 /**
  * Rotating knob time picker.
@@ -40,7 +41,7 @@ export function CircularTimePicker({
   return (
     <div className="flex flex-col items-center gap-4 py-2">
       {/* Quick entry for users who prefer a standard time field */}
-      <div className="w-full rounded-2xl border border-border/70 bg-secondary/40 p-3">
+      <div className="w-full rounded-lg border border-border/70 bg-secondary/50 p-3">
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-foreground">விரைவு நேரத் தேர்வு</p>
@@ -51,38 +52,40 @@ export function CircularTimePicker({
             value={toTimeValue(h, m, ampm)}
             onChange={(e) => handleQuickTimeChange(e.target.value)}
             aria-label="பிறந்த நேரத்தை நேரடியாக தேர்வு செய்யவும்"
-            className="h-11 rounded-xl border border-input bg-background px-3 text-base font-semibold tabular-nums text-foreground outline-none focus:ring-2 focus:ring-ring"
+            className="h-11 rounded-md border border-input bg-background px-3 text-base font-semibold tabular-nums text-foreground outline-none transition focus:ring-2 focus:ring-ring/40"
           />
         </div>
       </div>
 
-      <details className="w-full rounded-2xl border border-border/70 bg-background px-3 py-2">
-        <summary className="cursor-pointer list-none text-center text-sm font-semibold text-muted-foreground">
+      <details className="w-full rounded-lg border border-border/70 bg-background px-3 py-2">
+        <summary className="cursor-pointer list-none text-center text-sm font-semibold text-primary">
           அல்லது கடிகாரத்தில் தேர்வு செய்யவும்
         </summary>
       {/* Digital readout */}
-      <div className="inline-flex items-center gap-2 rounded-full border border-input bg-background px-4 py-2 shadow-sm">
+      <div className="inline-flex items-center gap-2 rounded-md border border-input bg-card px-4 py-2 shadow-sm">
         <Clock className="h-4 w-4 text-muted-foreground" />
-        <span className="font-mono text-lg font-bold tabular-nums" style={{ color: "var(--brand-deep)" }}>
+        <span className="font-mono text-lg font-bold tabular-nums text-primary">
           {pad(h)}:{pad(m)}
         </span>
-        <div className="ml-2 flex rounded-full border border-input overflow-hidden text-xs">
-          <button
+        <div className="ml-2 flex rounded-md border border-input p-0.5 text-xs">
+          <Button
             type="button"
             onClick={() => setAmpm("AM")}
-            className={`px-3 py-1 font-semibold ${ampm === "AM" ? "" : "opacity-60"}`}
-            style={ampm === "AM" ? { background: "var(--brand)", color: "var(--brand-foreground)" } : undefined}
+            variant={ampm === "AM" ? "default" : "ghost"}
+            size="sm"
+            className="h-7 rounded px-2.5 font-semibold"
           >
             AM
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={() => setAmpm("PM")}
-            className={`px-3 py-1 font-semibold ${ampm === "PM" ? "" : "opacity-60"}`}
-            style={ampm === "PM" ? { background: "var(--brand)", color: "var(--brand-foreground)" } : undefined}
+            variant={ampm === "PM" ? "default" : "ghost"}
+            size="sm"
+            className="h-7 rounded px-2.5 font-semibold"
           >
             PM
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -95,7 +98,7 @@ export function CircularTimePicker({
           onChange={(v) => setMinute(String(v))}
           ticks={12}
           labelEvery={5}
-          accent="var(--brand-deep)"
+          accent="var(--primary)"
         />
       </div>
 
@@ -178,6 +181,7 @@ function Dial({
     <div
       ref={ref}
       role="slider"
+      aria-label={labelOffset ? "Hour" : "Minute"}
       aria-valuemin={0}
       aria-valuemax={max - 1}
       aria-valuenow={value}
@@ -212,13 +216,13 @@ function Dial({
                 top: ty - 1.5,
                 width: isMajor ? 4 : 2,
                 height: isMajor ? 4 : 2,
-                background: isMajor ? accent : "hsl(var(--muted-foreground) / 0.5)",
+                background: isMajor ? accent : "color-mix(in oklab, var(--muted-foreground) 50%, transparent)",
               }}
             />
             {isMajor && (
               <span
-                className="absolute text-[10px] font-semibold tabular-nums"
-                style={{ left: lx - 8, top: ly - 7, width: 16, textAlign: "center", color: "var(--brand-deep)" }}
+                className="absolute text-[10px] font-semibold tabular-nums text-primary"
+                style={{ left: lx - 8, top: ly - 7, width: 16, textAlign: "center" }}
               >
                 {pad(label as number)}
               </span>
@@ -228,7 +232,7 @@ function Dial({
       })}
       {/* Arc line from 12 to knob */}
       <svg className="absolute inset-0" width={size} height={size} pointerEvents="none">
-        <circle cx={r} cy={r} r={knobR} fill="none" stroke="hsl(var(--muted-foreground) / 0.15)" strokeWidth={2} />
+        <circle cx={r} cy={r} r={knobR} fill="none" stroke="var(--border)" strokeWidth={2} />
         <path
           d={arcPath(r, r, knobR, -Math.PI / 2, angle)}
           fill="none"
@@ -239,7 +243,7 @@ function Dial({
       </svg>
       {/* Center display */}
       <div className="absolute inset-0 grid place-items-center pointer-events-none">
-        <span className="font-mono text-2xl font-bold tabular-nums" style={{ color: "var(--brand-deep)" }}>
+        <span className="font-mono text-2xl font-bold tabular-nums text-primary">
           {pad(labelOffset ? (value === 0 ? 12 : value) : value)}
         </span>
       </div>
@@ -252,7 +256,7 @@ function Dial({
           width: 24,
           height: 24,
           background: accent,
-          border: "3px solid white",
+          border: "3px solid var(--card)",
         }}
       />
     </div>

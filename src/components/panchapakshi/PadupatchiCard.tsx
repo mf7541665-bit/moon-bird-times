@@ -22,8 +22,8 @@ export function PadupatchiCard({ data }: { data: PanchapakshiApiResult }) {
   const info = findActiveSlot(data, now);
   if (!info) {
     return (
-      <div className="rounded-3xl bg-card border border-border/60 shadow-sm p-6 text-center">
-        <h2 className="text-lg font-bold mb-2" style={{ color: "var(--brand-deep)" }}>பாடு பட்சி</h2>
+      <div className="rounded-lg border border-border/70 bg-card p-6 text-center shadow-sm">
+        <h2 className="mb-2 text-lg font-bold text-primary">பாடு பட்சி</h2>
         <p className="text-sm text-muted-foreground">
           தேர்ந்தெடுத்த தேதி வரம்பிற்கு வெளியே. நேரடி காட்சிக்கு இன்றைய தேதியைத் தேர்ந்தெடுக்கவும்.
         </p>
@@ -36,11 +36,10 @@ export function PadupatchiCard({ data }: { data: PanchapakshiApiResult }) {
   const bird = BIRDS[sleepingBird];
 
   return (
-    <div className="rounded-3xl border border-border/60 shadow-sm p-6"
-         style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.7), rgba(255,255,255,0.95))" }}>
+    <div className="rounded-lg border border-border/70 bg-card p-5 shadow-sm sm:p-6">
       <div className="flex items-center justify-center gap-2 mb-1">
-        <Moon className="h-4 w-4" style={{ color: "var(--brand-deep)" }} />
-        <h2 className="text-lg font-bold" style={{ color: "var(--brand-deep)" }}>பாடு பட்சி</h2>
+        <Moon className="h-4 w-4 text-primary" />
+        <h2 className="text-lg font-bold text-primary">பாடு பட்சி</h2>
       </div>
       <p className="text-center text-[11px] text-muted-foreground mb-5">
         இப்போது துயில் நிலையில் உள்ள பட்சி
@@ -49,19 +48,19 @@ export function PadupatchiCard({ data }: { data: PanchapakshiApiResult }) {
       <div className="flex items-center justify-center gap-4">
         <div className="text-5xl">{BIRD_EMOJI[sleepingBird]}</div>
         <div>
-          <div className="text-xl font-bold" style={{ color: "var(--brand-deep)" }}>
+          <div className="text-xl font-bold text-primary">
             {bird.ta}
           </div>
           <div className="text-xs text-muted-foreground">{bird.en} · {ACTIVITIES.sleep.ta}</div>
         </div>
       </div>
 
-      <div className="mt-5 flex items-center justify-between rounded-2xl bg-secondary/60 px-4 py-3 text-xs">
+      <div className="mt-5 flex items-center justify-between rounded-md bg-secondary/60 px-4 py-3 text-xs">
         <div className="flex items-center gap-1.5 text-muted-foreground">
           <Bird className="h-3.5 w-3.5" />
           <span>{block === "day" ? "பகல்" : "இரவு"} · நிலை {slotIdx + 1}/5</span>
         </div>
-        <div className="font-mono font-bold" style={{ color: "var(--brand-deep)" }}>
+        <div className="font-mono font-bold text-primary">
           {formatCountdown(remainingMs)}
         </div>
       </div>

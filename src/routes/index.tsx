@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { User, Users, Calendar, Clock, MapPin, Loader2, Sparkles, ChevronLeft, ChevronRight, ArrowLeft } from "lucide-react";
+import { User, Users, Calendar, Clock, MapPin, Loader2, Sparkles, ChevronLeft, ChevronRight, ArrowLeft, Bird } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { runPanchapakshi, type PanchapakshiApiResult, type PanchapakshiInput } from "@/lib/panchapakshi/api.functions";
 import { BIRDS, ACTIVITIES, type ActivityKey, type BirdKey } from "@/lib/panchapakshi/tables";
 import { NAKSHATRAS, RASIS, YOGAS } from "@/lib/panchapakshi/horoscope";
@@ -65,18 +66,18 @@ const BIRD_EMOJI: Record<BirdKey, string> = {
 
 // Activity → semantic color (green = auspicious, red = inauspicious, amber = neutral)
 const ACT_COLOR: Record<ActivityKey, string> = {
-  eat: "text-emerald-700",
-  walk: "text-emerald-700",
-  rule: "text-emerald-700",
-  sleep: "text-orange-600",
-  die: "text-red-600",
+  eat: "text-positive",
+  walk: "text-positive",
+  rule: "text-positive",
+  sleep: "text-rest",
+  die: "text-destructive",
 };
 const ACT_UNDERLINE: Record<ActivityKey, string> = {
-  eat: "bg-emerald-600",
-  walk: "bg-emerald-600",
-  rule: "bg-emerald-600",
-  sleep: "bg-orange-500",
-  die: "bg-red-600",
+  eat: "bg-positive",
+  walk: "bg-positive",
+  rule: "bg-positive",
+  sleep: "bg-rest",
+  die: "bg-destructive",
 };
 
 function todayLocalYmd() {
@@ -231,80 +232,72 @@ function FormScreen(props: {
   const { onSubmit, pending, error } = props;
   return (
     <main className="min-h-screen bg-background">
-      <TopBar title="Pancha Pakshi Form" />
-      <div className="mx-auto max-w-2xl px-4 -mt-6 pb-16">
-        <div className="rounded-3xl bg-card shadow-xl p-6 sm:p-8 border border-border/60">
-          <form onSubmit={onSubmit} className="space-y-6">
+      <TopBar title="பஞ்சபக்ஷி" />
+      <div className="mx-auto max-w-6xl px-4 pb-14 sm:px-6">
+        <section className="relative mt-5 grid min-h-40 grid-cols-[minmax(0,1fr)_auto] items-center overflow-hidden rounded-lg border border-primary/15 bg-primary px-5 py-4 text-primary-foreground sm:min-h-48 sm:px-8">
+          <div className="relative z-10 py-1">
+            <p className="inline-flex items-center gap-2 rounded-md border border-primary-foreground/20 bg-primary-foreground/10 px-2.5 py-1.5 text-[11px] font-semibold">
+              <Sparkles className="h-3.5 w-3.5 text-brand" />
+              ஜென்ம கணிப்பு · திதி · நட்சத்திரம்
+            </p>
+            <h2 className="mt-3 text-xl font-bold sm:text-2xl">உங்கள் ஜென்ம பட்சி</h2>
+            <p className="mt-1 max-w-lg text-xs leading-relaxed text-primary-foreground/75 sm:text-sm">
+              பஞ்சபக்ஷி சாஸ்திரத்தின் ஐந்து பறவைகள் வழி உங்கள் நாளைக் காணுங்கள்.
+            </p>
+          </div>
+          <img
+            src={heroImg}
+            alt="Five sacred birds of Panchapakshi Shastra"
+            className="relative z-10 -mr-2 w-24 rounded-md border border-primary-foreground/20 object-contain shadow-sm sm:mr-0 sm:w-36 md:w-40"
+            width={1024}
+            height={1024}
+            loading="lazy"
+          />
+        </section>
+
+        <section className="mx-auto mt-5 max-w-4xl rounded-lg border border-border/70 bg-card p-4 shadow-sm sm:p-7">
+          <form onSubmit={onSubmit} className="grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-2">
             <Field label="பெயர்">
-              <IconInput icon={<User className="h-5 w-5" />}>
-                <input required value={props.name} onChange={(e) => props.setName(e.target.value)} placeholder="பெயரை உள்ளிடவும்" className="w-full bg-transparent outline-none text-sm" maxLength={100} />
+              <IconInput icon={<User className="h-4 w-4" />}>
+                <input required value={props.name} onChange={(e) => props.setName(e.target.value)} placeholder="பெயரை உள்ளிடவும்" className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground/70" maxLength={100} />
               </IconInput>
             </Field>
 
             <Field label="பாலினம்">
-              <div className="flex items-center gap-6">
-                <Users className="h-5 w-5 text-muted-foreground" />
+              <div className="flex min-h-12 items-center gap-5 rounded-lg border border-input bg-background px-3">
+                <Users className="h-4 w-4 text-muted-foreground" />
                 <Radio checked={props.gender === "male"} onChange={() => props.setGender("male")} label="ஆண்" />
                 <Radio checked={props.gender === "female"} onChange={() => props.setGender("female")} label="பெண்" />
               </div>
             </Field>
 
-            <Field label="பிறந்த தேதி">
-              <div className="flex items-center gap-3">
-  <Calendar className="h-5 w-5 text-muted-foreground shrink-0" />
-
-  {/* Day */}
-  <select
-    value={props.day}
-    onChange={(e) => props.setDay(e.target.value)}
-    className="border rounded px-2 py-1"
-  >
-    {[...Array(31)].map((_, i) => (
-      <option key={i + 1} value={i + 1}>
-        {i + 1}
-      </option>
-    ))}
-  </select>
-
-  {/* Month */}
-  <select
-    value={props.month}
-    onChange={(e) => props.setMonth(e.target.value)}
-    className="border rounded px-2 py-1"
-  >
-    {[...Array(12)].map((_, i) => (
-      <option key={i + 1} value={i + 1}>
-        {i + 1}
-      </option>
-    ))}
-  </select>
-
-  {/* Year */}
-  <select
-    value={props.year}
-    onChange={(e) => props.setYear(e.target.value)}
-    className="border rounded px-2 py-1"
-  >
-    {Array.from({ length: 201 }, (_, i) => 2026 - i).map((year) => (
-      <option key={year} value={year}>
-        {year}
-      </option>
-    ))}
-  </select>
-</div>
+            <Field label="பிறந்த தேதி" className="md:col-span-2">
+              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-input bg-background p-2.5">
+                <Calendar className="mr-1 h-4 w-4 shrink-0 text-primary" />
+                <select aria-label="பிறந்த நாள்" value={props.day} onChange={(e) => props.setDay(e.target.value)} className="min-w-16 flex-1 rounded-md border border-input bg-card px-3 py-2.5 text-sm outline-none transition focus:ring-2 focus:ring-ring/40">
+                  {[...Array(31)].map((_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
+                </select>
+                <select aria-label="பிறந்த மாதம்" value={props.month} onChange={(e) => props.setMonth(e.target.value)} className="min-w-16 flex-1 rounded-md border border-input bg-card px-3 py-2.5 text-sm outline-none transition focus:ring-2 focus:ring-ring/40">
+                  {[...Array(12)].map((_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
+                </select>
+                <select aria-label="பிறந்த ஆண்டு" value={props.year} onChange={(e) => props.setYear(e.target.value)} className="min-w-24 flex-1 rounded-md border border-input bg-card px-3 py-2.5 text-sm outline-none transition focus:ring-2 focus:ring-ring/40">
+                  {Array.from({ length: 201 }, (_, i) => 2026 - i).map((year) => <option key={year} value={year}>{year}</option>)}
+                </select>
+              </div>
             </Field>
-<Field label="பிறந்த நேரம்">
-  <CircularTimePicker
-    hour={props.hour}
-    minute={props.minute}
-    ampm={props.ampm}
-    setHour={props.setHour}
-    setMinute={props.setMinute}
-    setAmpm={props.setAmpm}
-  />
-</Field>
 
-            <Field label="பிறந்த இடம்">
+            <Field label="பிறந்த நேரம்" className="md:col-span-2">
+              <CircularTimePicker
+                hour={props.hour}
+                minute={props.minute}
+                ampm={props.ampm}
+                setHour={props.setHour}
+                setMinute={props.setMinute}
+                setAmpm={props.setAmpm}
+              />
+            </Field>
+
+            <Field label="பிறந்த இடம்" className="md:col-span-2">
               <PlaceAutocomplete
                 value={props.place}
                 onChange={(v) => { props.setPlace(v); props.setPlaceCoords(null); }}
@@ -313,23 +306,19 @@ function FormScreen(props: {
               />
             </Field>
 
-            <div className="flex justify-center pt-2">
-              <button type="submit" disabled={pending} className="btn-brand rounded-full px-10 py-3 font-bold disabled:opacity-60 inline-flex items-center gap-2">
+            <div className="flex justify-end pt-1 md:col-span-2">
+              <Button type="submit" disabled={pending} className="h-12 w-full rounded-md px-8 font-bold sm:w-auto sm:min-w-52">
                 {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                Submit
-              </button>
+                {pending ? "கணக்கிடுகிறது" : "கணிப்பைக் காண்க"}
+              </Button>
             </div>
           </form>
-        </div>
+        </section>
 
         {error && (
-          <div className="mt-6 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+          <div className="mx-auto mt-4 max-w-4xl rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
             {error}
           </div>
-        )}
-
-        {!pending && !error && (
-          <img src={heroImg} alt="Five sacred birds of Panchapakshi Shastra" className="mt-10 mx-auto max-w-sm w-full opacity-90" width={1024} height={1024} loading="lazy" />
         )}
       </div>
     </main>
@@ -351,13 +340,13 @@ function InfoScreen({ data, name, place, viewDate, onViewDateChange, pending, on
       <TopBar title="பஞ்சபக்ஷி" onBack={onBack} />
       <DateNavigator viewDate={viewDate} onViewDateChange={onViewDateChange} pending={pending} isToday={viewDate === todayYmd} />
 
-      <div className="mx-auto max-w-2xl px-5 mt-8">
-        <div className="rounded-3xl bg-card border border-border/60 shadow-sm p-6">
-          <h2 className="text-center text-lg font-bold mb-6" style={{ color: "var(--brand-deep)" }}>நடப்பு பட்சி</h2>
+      <div className="mx-auto mt-6 max-w-3xl px-4 sm:px-5">
+        <div className="rounded-lg border border-border/70 bg-card p-5 shadow-sm sm:p-7">
+          <h2 className="mb-6 text-center text-lg font-bold text-primary">நடப்பு பட்சி</h2>
 
           <div className="flex items-center justify-center gap-3 mb-6">
             <span className={`inline-block h-3.5 w-3.5 rounded-full ${data.paksha === "valarpirai" ? "bg-emerald-500" : "bg-red-500"}`} />
-            <span className="font-bold">
+            <span className="font-bold text-primary">
               {data.paksha === "valarpirai" ? "வளர் பிறை" : "தேய் பிறை"} பகல்
             </span>
           </div>
@@ -379,12 +368,12 @@ function InfoScreen({ data, name, place, viewDate, onViewDateChange, pending, on
           <PadupatchiCard data={data} />
         </div>
 
-        <button
+          <Button
           onClick={onNext}
-          className="btn-brand mt-8 w-full rounded-full py-3 font-bold inline-flex items-center justify-center gap-2"
-        >
-          பட்சியின் நிலைகள் <ChevronRight className="h-4 w-4" />
-        </button>
+            className="mt-6 h-12 w-full rounded-md font-bold"
+          >
+            பட்சியின் நிலைகள் <ChevronRight className="h-4 w-4" />
+          </Button>
       </div>
     </main>
   );
@@ -395,7 +384,7 @@ function InfoRow({ label, value }: { label: string; value: string }) {
     <div className="grid grid-cols-[minmax(0,7rem)_auto_minmax(0,1fr)] items-start gap-3 py-3">
       <dt className="text-muted-foreground">{label}</dt>
       <span className="text-muted-foreground">:</span>
-      <dd className="min-w-0 font-semibold" style={{ color: "var(--brand-deep)" }}>{value}</dd>
+      <dd className="min-w-0 font-semibold text-primary">{value}</dd>
     </div>
   );
 }
@@ -461,38 +450,38 @@ function ActivitiesScreen({
     <main className="min-h-screen bg-background pb-24">
       <TopBar title="பட்சியின் நிலைகள்" onBack={onBack} />
 
-      <div className="mx-auto max-w-2xl px-5 mt-6">
+      <div className="mx-auto mt-5 max-w-3xl px-4 sm:px-5">
         {/* Toggle */}
-        <div className="flex items-center justify-center gap-3 mb-5">
+        <div className="mb-5 flex items-center justify-center gap-2">
           <Toggle active={dayNight === "day"} onClick={() => setDayNight("day")} label="பகல்" />
           <Toggle active={dayNight === "night"} onClick={() => setDayNight("night")} label="இரவு" />
         </div>
 
         {/* Aatchi Pakshi (ruling bird for this block) */}
-        <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 flex items-center gap-3">
-          <span className="text-3xl">{BIRD_EMOJI[block.ruling]}</span>
+        <div className="mb-4 flex items-center gap-3 rounded-lg border border-brand/30 bg-brand/10 p-4">
+          <span className="grid size-12 shrink-0 place-items-center rounded-md bg-card text-3xl shadow-sm">{BIRD_EMOJI[block.ruling]}</span>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-700">
+            <p className="text-[11px] font-semibold text-brand-deep">
               ஆட்சி பட்சி · Ruling Bird
             </p>
-            <p className="text-base font-bold" style={{ color: "var(--brand-deep)" }}>
+            <p className="text-base font-bold text-primary">
               {BIRDS[block.ruling].ta} <span className="text-muted-foreground font-medium">({BIRDS[block.ruling].en})</span>
             </p>
             <p className="text-[11px] text-muted-foreground mt-0.5">
               {dayNight === "day" ? "பகல்" : "இரவு"} · {data.paksha === "valarpirai" ? "வளர் பிறை" : "தேய் பிறை"} · {["ஞாயிறு","திங்கள்","செவ்வாய்","புதன்","வியாழன்","வெள்ளி","சனி"][data.weekday]}
-              {block.ruling === data.birthBird && <span className="ml-2 text-emerald-700 font-semibold">· உங்கள் ஜென்ம பட்சி</span>}
+              {block.ruling === data.birthBird && <span className="ml-2 font-semibold text-positive">· உங்கள் ஜென்ம பட்சி</span>}
             </p>
           </div>
         </div>
 
         {/* Date + Paksha */}
-        <div className="text-center mb-4 text-xs text-muted-foreground">
+        <div className="mb-4 text-center text-xs text-muted-foreground">
           {viewDate.split("-").reverse().join("-")} ·{" "}
           {data.paksha === "valarpirai" ? "வளர் பிறை" : "தேய் பிறை"} · ஒவ்வொரு தொழிலும் 2 மணி 24 நிமிடம்
         </div>
 
         {/* Slots */}
-        <div className="rounded-3xl bg-rose-50/60 border border-rose-100 p-4">
+        <div className="rounded-lg border border-border/70 bg-card p-3 shadow-sm sm:p-4">
           <div className="grid grid-cols-2 gap-4">
             {slots.map((s, i) => {
               const isCenter = i === 2;
@@ -504,9 +493,8 @@ function ActivitiesScreen({
                   className={`text-center py-3 ${isCenter ? "col-span-2" : ""}`}
                 >
                   <ActivityLabel activity={s.birdActivity} />
-
-                  <p className="mt-2 text-xs font-medium text-foreground">
-                    {fmtTime(s.start, tz)} - {fmtTime(s.end, tz)}
+                  <p className="mt-2 text-xs font-medium text-muted-foreground">
+                    {fmtTime(s.start, tz)} — {fmtTime(s.end, tz)}
                   </p>
                 </button>
               );
@@ -522,7 +510,7 @@ function ActivitiesScreen({
         )}
 
         {/* Info */}
-        <div className="mt-6 rounded-2xl border border-border/60 bg-card p-4 text-xs text-muted-foreground leading-relaxed">
+        <div className="mt-5 rounded-lg border border-border/70 bg-secondary/40 p-4 text-xs leading-relaxed text-muted-foreground">
           <p>
             <b style={{ color: "var(--brand-deep)" }}>
               {BIRD_EMOJI[birthBird]} {BIRDS[birthBird].ta}
@@ -662,10 +650,10 @@ function DetailScreen({
     <main className="min-h-screen bg-background pb-16">
       <TopBar title="பட்சியின் நிலைகள்" onBack={onBack} />
 
-      <div className="mx-auto max-w-2xl px-5 mt-6">
-        <div className="rounded-3xl bg-rose-50/60 border border-rose-100 p-5">
-          <div className="rounded-xl bg-rose-100 py-2 text-center">
-            <span className="text-lg font-bold" style={{ color: "var(--brand-deep)" }}>சூட்சம பட்சி</span>
+      <div className="mx-auto mt-5 max-w-3xl px-4 sm:px-5">
+        <div className="rounded-lg border border-border/70 bg-card p-4 shadow-sm sm:p-6">
+          <div className="rounded-md bg-secondary px-3 py-2 text-center">
+            <span className="text-lg font-bold text-primary">சூட்சம பட்சி</span>
           </div>
 
           <div className="mt-4 text-center text-xs text-muted-foreground">
@@ -673,14 +661,15 @@ function DetailScreen({
             · {fmtTime(slot.start.toString(), tz)} – {fmtTime(slot.end.toString(), tz)}
           </div>
 
-          <div className="mt-5 space-y-4">
+          <div className="mt-5 divide-y divide-border">
             {subSlots.map((s, i) => (
-              <div key={i}>
-                <div className="inline-flex items-center gap-1">
-                  <span className={`text-lg font-bold ${ACT_COLOR[s.activity]}`}>{ACTIVITIES[s.activity].ta}</span>
+              <div key={i} className="flex items-center justify-between gap-3 py-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-md bg-secondary text-xs font-bold text-primary">{i + 1}</span>
+                  <span className={`text-base font-bold ${ACT_COLOR[s.activity]}`}>{ACTIVITIES[s.activity].ta}</span>
                 </div>
-                <p className="text-sm text-foreground/80 mt-0.5">
-                  {fmtTimeSec(s.start.toISOString(), tz)} - {fmtTimeSec(s.end.toISOString(), tz)}
+                <p className="shrink-0 text-right font-mono text-xs tabular-nums text-muted-foreground sm:text-sm">
+                  {fmtTimeSec(s.start.toISOString(), tz)} – {fmtTimeSec(s.end.toISOString(), tz)}
                 </p>
               </div>
             ))}
@@ -700,13 +689,21 @@ function DetailScreen({
  * ============================================================ */
 function TopBar({ title, onBack }: { title: string; onBack?: () => void }) {
   return (
-    <header className="relative py-5 px-4 text-center shadow-sm" style={{ background: "var(--brand)" }}>
+    <header className="relative border-b border-primary-foreground/10 bg-primary px-4 py-2.5 text-primary-foreground">
+      <div className="mx-auto flex max-w-6xl items-center justify-center">
       {onBack && (
-        <button onClick={onBack} className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full" aria-label="Back" style={{ color: "var(--brand-foreground)" }}>
+        <Button type="button" variant="ghost" size="icon" onClick={onBack} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-foreground hover:bg-primary-foreground/10" aria-label="Back">
           <ArrowLeft className="h-5 w-5" />
-        </button>
+        </Button>
       )}
-      <h1 className="text-lg sm:text-xl font-bold" style={{ color: "var(--brand-foreground)" }}>{title}</h1>
+      <div className="flex items-center gap-2.5">
+        <span className="grid size-9 place-items-center rounded-md bg-brand text-brand-foreground"><Bird className="h-5 w-5" /></span>
+        <div>
+          <h1 className="text-base font-bold sm:text-lg">{title}</h1>
+          <p className="text-[9px] font-semibold uppercase text-primary-foreground/65">Pancha Pakshi</p>
+        </div>
+      </div>
+      </div>
     </header>
   );
 }
@@ -724,55 +721,54 @@ function ymdParts(ymd: string) {
 function DateNavigator({ viewDate, onViewDateChange, pending, isToday }: { viewDate: string; onViewDateChange: (v: string) => void; pending: boolean; isToday: boolean }) {
   const p = ymdParts(viewDate);
   return (
-    <div className="relative overflow-hidden pt-6 pb-14" style={{ background: "var(--brand)" }}>
-      <div className="mx-auto max-w-2xl px-5 text-center" style={{ color: "var(--brand-foreground)" }}>
+    <div className="relative overflow-hidden border-b border-primary-foreground/10 bg-primary pb-12 pt-5 text-primary-foreground">
+      <div className="mx-auto max-w-3xl px-4 text-center sm:px-5">
         <div className="inline-flex items-center gap-2 text-xl font-bold">
-          <Calendar className="h-5 w-5" />
+          <Calendar className="h-5 w-5 text-brand" />
           <span>{`${p.d.toString().padStart(2,"0")} ${p.monthName} ${p.y}`}</span>
-          {isToday && <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-card" style={{ color: "var(--brand-deep)" }}>Today</span>}
+          {isToday && <span className="rounded-md bg-card px-2 py-0.5 text-[10px] font-bold uppercase text-primary">Today</span>}
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}
         </div>
         <div className="mt-1 text-sm opacity-90 font-semibold">
           {WEEKDAY_TA[p.weekday]} · {WEEKDAY_EN[p.weekday]}
         </div>
-        <div className="mt-4 mx-auto inline-flex items-center gap-1 rounded-full bg-white p-1 shadow-lg">
-          <button
+        <div className="mx-auto mt-4 inline-flex items-center gap-1 rounded-lg border border-primary-foreground/15 bg-primary-foreground/10 p-1">
+          <Button
             type="button"
             onClick={() => onViewDateChange(shiftYmd(viewDate, -1))}
             disabled={pending}
-            className="inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-bold disabled:opacity-60"
-            style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
+            variant="ghost"
+            className="h-10 rounded-md px-3 text-sm font-bold text-primary-foreground hover:bg-primary-foreground/10"
           >
             <ChevronLeft className="h-4 w-4" /> முந்தைய<br />தேதி
-          </button>
-          <label className="inline-flex items-center px-3 py-2 text-sm font-bold cursor-pointer" style={{ color: "var(--brand-deep)" }} title="Pick date">
+          </Button>
+          <label className="inline-flex cursor-pointer items-center rounded-md bg-card px-3 py-2 text-sm font-bold text-primary" title="Pick date">
             <input type="date" value={viewDate} onChange={(e) => onViewDateChange(e.target.value)} className="sr-only" aria-label="Pick date" />
             <Calendar className="h-4 w-4" />
           </label>
-          <button
+          <Button
             type="button"
             onClick={() => onViewDateChange(shiftYmd(viewDate, +1))}
             disabled={pending}
-            className="inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-bold disabled:opacity-60"
-            style={{ color: "var(--brand-deep)" }}
+            variant="ghost"
+            className="h-10 rounded-md px-3 text-sm font-bold text-primary-foreground hover:bg-primary-foreground/10"
           >
             அடுத்த<br />தேதி <ChevronRight className="h-4 w-4" />
-          </button>
+          </Button>
         </div>
         <div className="mt-3">
           <input
             type="date"
             value={viewDate}
             onChange={(e) => onViewDateChange(e.target.value)}
-            className="rounded-full bg-white px-4 py-1.5 text-sm font-semibold shadow"
-            style={{ color: "var(--brand-deep)" }}
+            className="rounded-md border border-primary-foreground/20 bg-card px-3 py-1.5 text-sm font-semibold text-primary shadow-sm"
             aria-label="Select date"
           />
         </div>
       </div>
       {/* Curved bottom */}
-      <svg className="absolute bottom-0 left-0 w-full" viewBox="0 0 400 40" preserveAspectRatio="none" style={{ height: 32 }}>
-        <path d="M0,40 Q200,0 400,40 L400,40 L0,40 Z" fill="hsl(var(--background))" />
+      <svg className="absolute bottom-0 left-0 w-full" viewBox="0 0 400 40" preserveAspectRatio="none" style={{ height: 24 }}>
+        <path d="M0,40 Q200,0 400,40 L400,40 L0,40 Z" fill="var(--background)" />
       </svg>
     </div>
   );
@@ -780,7 +776,7 @@ function DateNavigator({ viewDate, onViewDateChange, pending, isToday }: { viewD
 
 function DateNavigatorInline({ viewDate, onViewDateChange, pending }: { viewDate: string; onViewDateChange: (v: string) => void; pending: boolean }) {
   return (
-    <div className="flex items-center justify-between gap-2 rounded-full border border-input bg-card px-2 py-1.5">
+    <div className="flex items-center justify-between gap-2 rounded-lg border border-input bg-card px-2 py-1.5">
       <button onClick={() => onViewDateChange(shiftYmd(viewDate, -1))} disabled={pending} className="p-2 rounded-full hover:bg-secondary disabled:opacity-60" aria-label="Previous day">
         <ChevronLeft className="h-4 w-4" />
       </button>
@@ -792,30 +788,30 @@ function DateNavigatorInline({ viewDate, onViewDateChange, pending }: { viewDate
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return <div><label className="block font-bold mb-2 text-foreground">{label}</label>{children}</div>;
+function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
+  return <div className={className}><label className="mb-2 block text-sm font-semibold text-foreground">{label}</label>{children}</div>;
 }
 
 function IconInput({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-3">
-      <span className="text-muted-foreground shrink-0">{icon}</span>
-      <div className="flex-1 rounded-full border border-input bg-background px-4 py-2.5">{children}</div>
+    <div className="flex min-h-12 items-center gap-3 rounded-lg border border-input bg-background px-3 transition focus-within:ring-2 focus-within:ring-ring/40">
+      <span className="shrink-0 text-primary">{icon}</span>
+      <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
 }
 
 function NumBox({ value, onChange, placeholder, min, max, wide }: { value: string; onChange: (v: string) => void; placeholder: string; min: number; max: number; wide?: boolean }) {
   return (
-    <input required type="number" min={min} max={max} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={`rounded-full border border-input bg-background px-3 py-2.5 text-center text-sm outline-none focus:border-brand-deep ${wide ? "w-24" : "w-20"}`} />
+    <input required type="number" min={min} max={max} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={`rounded-md border border-input bg-background px-3 py-2.5 text-center text-sm outline-none transition focus:ring-2 focus:ring-ring/40 ${wide ? "w-24" : "w-20"}`} />
   );
 }
 
 function Radio({ checked, onChange, label }: { checked: boolean; onChange: () => void; label: string }) {
   return (
-    <button type="button" onClick={onChange} className="inline-flex items-center gap-2">
-      <span className={`h-5 w-5 rounded-full border-2 grid place-items-center ${checked ? "" : "border-input"}`} style={checked ? { borderColor: "var(--brand-deep)" } : undefined}>
-        {checked && <span className="h-2.5 w-2.5 rounded-full" style={{ background: "var(--brand-deep)" }} />}
+    <button type="button" onClick={onChange} className="inline-flex items-center gap-2 text-foreground">
+      <span className={`grid size-4 place-items-center rounded-full border ${checked ? "border-primary" : "border-input"}`}>
+        {checked && <span className="size-2 rounded-full bg-primary" />}
       </span>
       <span className="text-sm font-medium">{label}</span>
     </button>
@@ -909,35 +905,35 @@ function PlaceAutocomplete({
 
   return (
     <div ref={boxRef} className="relative">
-      <div className="flex items-center gap-3">
-        <span className="text-muted-foreground shrink-0"><MapPin className="h-5 w-5" /></span>
-        <div className="flex-1 rounded-full border border-input bg-background px-4 py-2.5 flex items-center gap-2">
+      <div className="flex min-h-12 items-center gap-3 rounded-lg border border-input bg-background px-3 transition focus-within:ring-2 focus-within:ring-ring/40">
+        <span className="shrink-0 text-primary"><MapPin className="h-4 w-4" /></span>
+        <div className="flex min-w-0 flex-1 items-center gap-2">
           <input
             required
             value={value}
             onChange={(e) => { onChange(e.target.value); setOpen(true); }}
             onFocus={() => { if (suggestions.length) setOpen(true); }}
             placeholder="ஊர் / நகரம் தேடவும்"
-            className="w-full bg-transparent outline-none text-sm"
+            className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground/70"
             maxLength={200}
             autoComplete="off"
           />
           {loading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
           {selected && !loading && (
-            <span className="text-[10px] font-medium text-emerald-700 whitespace-nowrap">
+            <span className="whitespace-nowrap text-[10px] font-medium text-positive">
               {selected.lat.toFixed(3)}°, {selected.lon.toFixed(3)}°
             </span>
           )}
         </div>
       </div>
       {open && suggestions.length > 0 && (
-        <ul className="absolute z-20 mt-1 left-8 right-0 max-h-64 overflow-auto rounded-2xl border border-border bg-popover shadow-lg text-sm">
+        <ul className="absolute left-8 right-0 z-20 mt-1 max-h-64 overflow-auto rounded-lg border border-border bg-popover text-sm shadow-lg">
           {suggestions.map((s, i) => (
             <li key={`${s.lat},${s.lon},${i}`}>
               <button
                 type="button"
                 onClick={() => { onSelect(s); setOpen(false); }}
-                className="w-full text-left px-4 py-2 hover:bg-accent"
+                className="w-full px-4 py-2 text-left hover:bg-accent"
               >
                 {s.display}
               </button>

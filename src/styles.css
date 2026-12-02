@@ -62,33 +62,37 @@
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-deep: var(--brand-deep);
+  --color-positive: var(--positive);
+  --color-rest: var(--rest);
   --font-tamil: "Noto Sans Tamil", "Latha", ui-sans-serif, system-ui;
 }
 
 :root {
-  --radius: 1rem;
-  --background: oklch(0.98 0.02 90);
-  --foreground: oklch(0.2 0.02 60);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.02 60);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.02 60);
-  --brand: oklch(0.82 0.15 80);
-  --brand-foreground: oklch(0.2 0.02 60);
-  --brand-deep: oklch(0.7 0.17 70);
-  --primary: oklch(0.82 0.15 80);
-  --primary-foreground: oklch(0.2 0.02 60);
-  --secondary: oklch(0.96 0.03 85);
-  --secondary-foreground: oklch(0.2 0.02 60);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
+  --radius: 0.5rem;
+  --background: oklch(0.978 0.012 96);
+  --foreground: oklch(0.23 0.045 204);
+  --card: oklch(0.998 0.003 96);
+  --card-foreground: oklch(0.23 0.045 204);
+  --popover: oklch(0.998 0.003 96);
+  --popover-foreground: oklch(0.23 0.045 204);
+  --brand: oklch(0.78 0.145 78);
+  --brand-foreground: oklch(0.22 0.04 204);
+  --brand-deep: oklch(0.36 0.075 201);
+  --primary: oklch(0.36 0.075 201);
+  --primary-foreground: oklch(0.985 0.008 96);
+  --secondary: oklch(0.94 0.03 190);
+  --secondary-foreground: oklch(0.27 0.055 202);
+  --muted: oklch(0.95 0.012 96);
+  --muted-foreground: oklch(0.49 0.025 205);
+  --accent: oklch(0.91 0.075 63);
+  --accent-foreground: oklch(0.3 0.055 32);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  --border: oklch(0.88 0.018 195);
+  --input: oklch(0.88 0.018 195);
+  --ring: oklch(0.61 0.085 197);
+  --positive: oklch(0.48 0.12 151);
+  --rest: oklch(0.58 0.125 54);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -105,25 +109,30 @@
 }
 
 .dark {
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: oklch(0.208 0.042 265.755);
-  --popover-foreground: oklch(0.984 0.003 247.858);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
+  --background: oklch(0.17 0.035 204);
+  --foreground: oklch(0.96 0.012 96);
+  --card: oklch(0.22 0.04 204);
+  --card-foreground: oklch(0.96 0.012 96);
+  --popover: oklch(0.22 0.04 204);
+  --popover-foreground: oklch(0.96 0.012 96);
+  --brand: oklch(0.78 0.145 78);
+  --brand-foreground: oklch(0.2 0.04 204);
+  --brand-deep: oklch(0.78 0.11 190);
+  --primary: oklch(0.29 0.06 202);
+  --primary-foreground: oklch(0.97 0.012 96);
+  --secondary: oklch(0.29 0.05 198);
+  --secondary-foreground: oklch(0.93 0.02 190);
+  --muted: oklch(0.27 0.035 204);
+  --muted-foreground: oklch(0.73 0.025 190);
+  --accent: oklch(0.34 0.065 48);
+  --accent-foreground: oklch(0.96 0.012 96);
   --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
+  --destructive-foreground: oklch(0.97 0.012 96);
+  --border: oklch(0.38 0.04 198);
+  --input: oklch(0.38 0.04 198);
+  --ring: oklch(0.65 0.085 190);
+  --positive: oklch(0.7 0.13 151);
+  --rest: oklch(0.78 0.13 74);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
@@ -152,8 +161,7 @@
 }
 
 @utility btn-brand {
-  background: linear-gradient(180deg, var(--brand) 0%, var(--brand-deep) 100%);
-  color: var(--brand-foreground);
-  box-shadow: 0 6px 20px -8px oklch(0.7 0.17 70 / 0.6);
+  background-color: var(--primary);
+  color: var(--primary-foreground);
 }
 
