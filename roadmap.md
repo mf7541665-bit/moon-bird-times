@@ -1,3 +1,4 @@
 - [x] Add page-specific structured data and Google Search metadata.
+- [ ] Add a public privacy policy page suitable for linking from Google Play.
 - [ ] Connect Google Search Console and review indexing/performance data (blocked: connection approval was declined).
 - [x] Verify metadata and build output.
