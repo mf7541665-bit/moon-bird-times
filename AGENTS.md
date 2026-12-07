@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Routing
+- Keep public content pages as individual TanStack route leaves under `src/routes`, each with its own `head()` metadata, so pages stay directly linkable and search previews remain specific.

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
@@ -320,6 +320,18 @@ function FormScreen(props: {
             {error}
           </div>
         )}
+
+        <footer className="mx-auto mt-8 max-w-4xl border-t border-border pt-4 text-sm text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span>© 2026 Panchapakshi</span>
+            <Link
+              to="/privacy-policy"
+              className="font-semibold text-primary underline underline-offset-4 hover:text-primary/80"
+            >
+              Privacy Policy · தனியுரிமைக் கொள்கை
+            </Link>
+          </div>
+        </footer>
       </div>
     </main>
   );
